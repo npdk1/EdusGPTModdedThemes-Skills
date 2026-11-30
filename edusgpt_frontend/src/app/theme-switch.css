@@ -1,0 +1,266 @@
+/* The Sakuga toggle's dash, landing, and glint, kept inside the navigation control. */
+.theme-switch {
+  --switch-width: 64px;
+  --switch-paper: var(--theme-surface, #eef9ff);
+  --switch-accent: var(--fx-accent, #176b99);
+  --switch-glint: var(--theme-glint, #c9ebff);
+  --switch-end: 0px;
+  --switch-scenery: radial-gradient(circle at 2px 2px, currentColor 0 1px, transparent 1.4px);
+
+  position: relative;
+  display: inline-grid;
+  width: var(--switch-width);
+  min-height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="dark"] .theme-switch {
+  --switch-paper: var(--theme-surface, #172941);
+  --switch-accent: var(--fx-accent, #91d8f8);
+  --switch-glint: var(--theme-glint, #a8d7f2);
+  --switch-end: calc(var(--switch-width) - 32px);
+}
+
+.theme-switch:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 1px;
+}
+
+@media (max-width: 360px) {
+  .theme-switch { --switch-width: 54px; }
+}
+
+.theme-switch[data-switch-art="school"] {
+  --switch-scenery: repeating-linear-gradient(0deg, transparent 0 3px, currentColor 3px 4px, transparent 4px 7px);
+}
+.theme-switch[data-switch-art="math"] {
+  --switch-scenery: repeating-linear-gradient(120deg, transparent 0 6px, currentColor 6px 7px);
+}
+.theme-switch[data-switch-art="science"] {
+  --switch-scenery: radial-gradient(ellipse at 50% 50%, transparent 30%, currentColor 34% 39%, transparent 43%);
+}
+.theme-switch[data-switch-art="lab"] {
+  --switch-scenery: repeating-linear-gradient(90deg, transparent 0 5px, currentColor 5px 6px),
+    repeating-linear-gradient(0deg, transparent 0 5px, currentColor 5px 6px);
+}
+.theme-switch[data-switch-art="tides"] {
+  --switch-scenery: repeating-radial-gradient(ellipse at 65% 105%, transparent 0 4px, currentColor 4px 5px, transparent 5px 8px);
+}
+.theme-switch[data-switch-art="ember"] {
+  --switch-scenery: repeating-linear-gradient(-36deg, transparent 0 3px, currentColor 3px 4px, transparent 4px 9px);
+}
+.theme-switch[data-switch-art="seal"] {
+  --switch-scenery: repeating-linear-gradient(36deg, transparent 0 6px, currentColor 6px 7px),
+    repeating-linear-gradient(-36deg, transparent 0 6px, currentColor 6px 7px);
+}
+.theme-switch[data-switch-art="stage"] {
+  --switch-scenery: repeating-linear-gradient(90deg, transparent 0 3px, currentColor 3px 4px, transparent 4px 6px);
+}
+.theme-switch[data-switch-art="atelier"] {
+  --switch-scenery: repeating-radial-gradient(circle at 65% 50%, transparent 0 4px, currentColor 4px 5px, transparent 5px 8px);
+}
+.theme-switch[data-switch-art="workshop"] {
+  --switch-scenery: repeating-linear-gradient(-52deg, transparent 0 5px, currentColor 5px 7px, transparent 7px 10px);
+}
+
+.theme-switch[data-switch-art="ai-chatgpt"] {
+  --switch-scenery: repeating-radial-gradient(ellipse at 58% 50%, transparent 0 4px, currentColor 4px 5px, transparent 5px 9px);
+}
+
+.theme-switch[data-switch-art="ai-claude"] {
+  --switch-scenery: repeating-conic-gradient(currentColor 0% 25%, transparent 0% 50%);
+}
+
+.theme-switch[data-switch-art="ai-deepseek"] {
+  --switch-scenery: repeating-radial-gradient(circle at 18% 54%, transparent 0 3px, currentColor 3px 4px, transparent 4px 7px);
+}
+
+.theme-switch[data-switch-art="ai-gemini"] {
+  --switch-scenery: linear-gradient(115deg, #ff8d78 8%, #ffcd72 30%, #66d5a0 54%, #79adfd 77%);
+  --switch-scenery-size: 100% 100%;
+}
+
+.theme-switch[data-switch-art="ai-grok"] {
+  --switch-scenery: repeating-linear-gradient(-55deg, transparent 0 4px, currentColor 4px 5px);
+}
+
+.theme-switch-track {
+  position: relative;
+  display: block;
+  width: calc(var(--switch-width) - 2px);
+  height: 30px;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid color-mix(in srgb, var(--switch-accent) 51%, var(--switch-paper));
+  border-radius: 999px;
+  background:
+    linear-gradient(168deg, color-mix(in srgb, var(--switch-glint) 24%, transparent), transparent 58%),
+    color-mix(in srgb, var(--switch-paper) 84%, var(--switch-accent));
+  box-shadow: inset 0 1px 3px color-mix(in srgb, var(--switch-accent) 26%, transparent);
+}
+
+.theme-switch-scene {
+  position: absolute;
+  inset: 4px 3px;
+  border-radius: inherit;
+  color: var(--switch-accent);
+  background: var(--switch-scenery) 0 0 / var(--switch-scenery-size, 7px 7px);
+  opacity: .35;
+  mask-image: linear-gradient(to right, transparent 36%, #000 62%, #000 87%, transparent);
+  pointer-events: none;
+}
+
+[data-theme="dark"] .theme-switch-scene {
+  mask-image: linear-gradient(to left, transparent 36%, #000 62%, #000 87%, transparent);
+}
+
+.theme-switch-slider {
+  position: absolute;
+  z-index: 2;
+  inset: 2px auto auto 2px;
+  width: 24px;
+  height: 24px;
+  transform: translateX(var(--switch-end));
+  pointer-events: none;
+}
+
+.theme-switch-orb {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--switch-accent) 46%, var(--switch-paper));
+  border-radius: 50%;
+  background: var(--switch-paper);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--switch-accent) 28%, transparent);
+}
+
+.theme-switch-orb img {
+  display: block;
+  grid-area: 1 / 1;
+  width: 22px;
+  height: 22px;
+  max-width: none;
+  object-fit: contain;
+}
+
+.theme-switch-night,
+[data-theme="dark"] .theme-switch-day {
+  opacity: 0;
+}
+
+[data-theme="dark"] .theme-switch-night { opacity: 1; }
+
+.theme-switch-wipe,
+.theme-switch-impact { display: none; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch-slider { transition: transform var(--skill-switch-time, 190ms) cubic-bezier(.22,.82,.29,1.16); }
+  .theme-switch-orb img { transition: opacity 145ms ease-out; }
+  .theme-switch:active .theme-switch-orb { scale: 1.12 .84; }
+
+  .theme-switch-wipe {
+    --skill-direction: -1;
+    --switch-wipe-start: 85%;
+    --switch-wipe-end: -94%;
+    --switch-facing: -1;
+    position: absolute;
+    display: block;
+    inset: 0;
+    z-index: 1;
+    animation: var(--skill-flight-animation, theme-switch-cut) var(--skill-switch-time, 190ms) both;
+  }
+
+  .theme-switch-wipe[data-target="dark"] {
+    --skill-direction: 1;
+    --switch-wipe-start: -85%;
+    --switch-wipe-end: 94%;
+    --switch-facing: 1;
+  }
+
+  .theme-switch-wipe::before,
+  .theme-switch-wipe::after { position: absolute; content: ""; }
+  .theme-switch-wipe::before {
+    inset: 0;
+    background: linear-gradient(103deg, transparent 29%, var(--skill-light, var(--switch-glint)) 48%, transparent 71%);
+    opacity: .52;
+  }
+  .theme-switch-wipe::after {
+    inset: 4px 5px;
+    background: linear-gradient(98deg, var(--switch-accent), var(--skill-light, var(--switch-glint)));
+    mask: var(--skill-cel, none) center / contain no-repeat;
+    transform: scaleX(var(--switch-facing));
+  }
+
+  .theme-switch-impact {
+    --skill-direction: -1;
+    --switch-impact-x: 15px;
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    animation: theme-switch-land calc(var(--skill-switch-time, 190ms) + 120ms) ease-out both;
+  }
+
+  .theme-switch-impact[data-target="dark"] {
+    --skill-direction: 1;
+    --switch-impact-x: calc(var(--switch-width) - 17px);
+  }
+
+  .theme-switch-impact::before {
+    --skill-hit-x: -50%; --skill-hit-y: -50%;
+    position: absolute;
+    top: 50%;
+    left: var(--switch-impact-x);
+    width: 29px;
+    height: 23px;
+    content: "";
+    border: 1.5px solid color-mix(in srgb, var(--switch-accent) 75%, var(--switch-glint));
+    border-radius: 50%;
+    animation: var(--skill-impact-animation, theme-switch-ring) calc(var(--skill-switch-time, 190ms) + 120ms) both;
+  }
+
+  .theme-switch-impact i {
+    position: absolute;
+    top: 11px;
+    left: var(--switch-impact-x);
+    width: 7px;
+    height: 5px;
+    background: linear-gradient(90deg, var(--switch-accent), var(--skill-light, var(--switch-glint)));
+    clip-path: var(--fx-shape, polygon(50% 0, 63% 38%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 38%));
+    transform-origin: center;
+    animation: theme-switch-spark calc(var(--skill-switch-time, 190ms) + 120ms) ease-out both;
+  }
+
+  .theme-switch-impact i:first-child { --spark-angle: -42deg; margin-left: -10px; }
+  .theme-switch-impact i:nth-child(2) { --spark-angle: 0deg; margin-left: -3px; top: 9px; }
+  .theme-switch-impact i:last-child { --spark-angle: 42deg; margin-left: 6px; }
+
+  @keyframes theme-switch-cut {
+    0% { opacity: 0; transform: translateX(var(--switch-wipe-start)) skewX(-16deg) scaleX(.65); }
+    29% { opacity: var(--skill-intensity, .36); }
+    100% { opacity: 0; transform: translateX(var(--switch-wipe-end)) skewX(-16deg) scaleX(1.19); }
+  }
+
+  @keyframes theme-switch-land {
+    0%, 79% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  @keyframes theme-switch-ring {
+    0%, 48% { opacity: 0; transform: translate(-50%,-50%) rotate(-15deg) scale(.52); }
+    65% { opacity: var(--skill-intensity, .36); }
+    100% { opacity: 0; transform: translate(-50%,-50%) rotate(-15deg) scale(calc(var(--skill-scale, 1) * 1.26)); }
+  }
+
+  @keyframes theme-switch-spark {
+    0%, 46% { opacity: 0; transform: translateY(4px) rotate(var(--spark-angle)) scale(.22); }
+    66% { opacity: var(--skill-intensity, .36); transform: translateY(-2px) rotate(var(--spark-angle)) scale(var(--skill-scale, 1)); }
+    100% { opacity: 0; transform: translateY(-8px) rotate(var(--spark-angle)) scale(.61); }
+  }
+}

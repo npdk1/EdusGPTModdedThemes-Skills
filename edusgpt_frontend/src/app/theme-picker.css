@@ -1,0 +1,247 @@
+.theme-picker-trigger {
+  display: flex;
+  min-height: 2.9rem;
+  min-width: 0;
+  flex: 1 1 14rem;
+  align-items: center;
+  gap: .7rem;
+  padding: .5rem .75rem;
+  border: 1px solid var(--color-ink-700);
+  border-radius: .75rem;
+  background: var(--color-ink-900);
+  text-align: left;
+}
+
+.theme-picker-trigger:hover {
+  border-color: var(--color-action);
+}
+
+.theme-picker-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(58rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-ink-600);
+  border-radius: 1.15rem;
+  background: var(--color-ink-900);
+  color: var(--color-mist-100);
+  box-shadow: 0 1.4rem 5rem #060b1263;
+}
+
+.theme-picker-dialog::backdrop {
+  background: #07101890;
+}
+
+:root:has(.theme-picker-dialog[open]) { overflow: hidden; }
+
+.theme-picker-frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: min(42rem, calc(100dvh - 2rem));
+}
+
+.theme-picker-header,
+.theme-picker-footer {
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  padding: .65rem 1.15rem;
+}
+
+.theme-picker-header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-ink-700);
+}
+
+.theme-picker-footer {
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-ink-700);
+}
+
+.theme-picker-main {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(13.5rem, 31%) minmax(0, 1fr);
+}
+
+.theme-picker-list,
+.theme-picker-preview {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.theme-picker-list {
+  display: grid;
+  align-content: start;
+  gap: .8rem;
+  padding: .8rem;
+  border-inline-end: 1px solid var(--color-ink-700);
+}
+
+.theme-picker-group {
+  margin-block-end: .3rem;
+  padding-inline: .35rem;
+  color: var(--color-mist-400);
+  font-size: .76rem;
+  font-weight: 750;
+}
+
+.theme-picker-option {
+  position: relative;
+  display: flex;
+  min-height: 2.65rem;
+  align-items: center;
+  gap: .45rem;
+  padding: .32rem .38rem;
+  border: 1px solid transparent;
+  border-radius: .65rem;
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.theme-picker-option:hover { background: var(--color-ink-850); }
+.theme-picker-option[data-selected="true"] {
+  border-color: var(--color-action);
+  background: var(--color-brand-900);
+}
+
+.theme-picker-option:has(:focus-visible) {
+  outline: 2px solid var(--color-action);
+  outline-offset: -2px;
+}
+
+.theme-picker-current {
+  color: var(--color-brand-400);
+  font-size: .65rem;
+  white-space: nowrap;
+}
+
+.theme-picker-option-art {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  place-content: center;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, var(--theme-surface));
+  border-radius: .45rem;
+  background: var(--theme-surface);
+}
+.theme-picker-option-art img { width: 1.7rem; height: 1.7rem; object-fit: contain; }
+
+.theme-picker-preview {
+  padding: clamp(.75rem, 2.5vw, 1.5rem);
+  background: var(--color-ink-950);
+}
+
+.theme-picker-preview-main {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--theme-ink) 23%, var(--theme-surface));
+  border-radius: .85rem;
+  background: var(--theme-page);
+  color: var(--theme-ink);
+  font-family: var(--study-title-family);
+}
+
+.theme-picker-preview-bar {
+  display: flex;
+  min-height: 3.2rem;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--theme-ink) 20%, var(--theme-surface));
+  background: var(--theme-surface);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.theme-picker-preview-bar img { object-fit: contain; }
+
+.theme-picker-mode {
+  display: flex;
+  gap: .125rem;
+  margin-inline-start: auto;
+  padding: .12rem;
+  border: 1px solid color-mix(in srgb, var(--theme-ink) 27%, var(--theme-surface));
+  border-radius: .5rem;
+}
+.theme-picker-mode button {
+  padding: .28rem .48rem;
+  border-radius: .38rem;
+  font-size: .7rem;
+}
+.theme-picker-mode button[aria-pressed="true"],
+.theme-picker-sample-cta {
+  background: var(--theme-accent);
+  color: var(--theme-surface);
+}
+.theme-picker-mode button:focus-visible { outline-color: var(--theme-accent); }
+
+.theme-picker-preview-content {
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem;
+}
+.theme-picker-preview-content h3 {
+  color: var(--theme-accent);
+  font-size: clamp(1rem, 2.5vw, 1.37rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+.theme-picker-preview-content p {
+  margin-top: .4rem;
+  font-size: .78rem;
+  line-height: 1.42;
+}
+.theme-picker-preview-content > img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 448 / 264;
+  object-fit: contain;
+}
+.theme-picker-sample-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  margin-top: .7rem;
+  padding: .25rem .42rem;
+  border-radius: .4rem;
+  font-size: .68rem;
+  font-weight: 750;
+}
+.theme-picker-covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  padding: 0 1rem 1rem;
+}
+.theme-picker-covers img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  border-radius: .4rem;
+}
+
+@media (max-width: 640px) {
+  .theme-picker-dialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+  .theme-picker-frame { height: calc(100dvh - 1rem); }
+  .theme-picker-main { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .theme-picker-preview { grid-row: 1; max-height: 36dvh; padding: .6rem; }
+  .theme-picker-list { grid-row: 2; border-top: 1px solid var(--color-ink-700); border-inline-end: 0; }
+  .theme-picker-preview-content { padding: .55rem .7rem; gap: .55rem; }
+  .theme-picker-preview-content p { font-size: .73rem; }
+  .theme-picker-preview-content > img { max-height: 7.2rem; }
+  .theme-picker-covers { padding: 0 .7rem .55rem; gap: .4rem; }
+  .theme-picker-covers img { max-height: 3rem; }
+}
+
+@media (max-width: 640px) and (max-height: 620px) {
+  .theme-picker-covers img { max-height: 2.4rem; }
+  .theme-picker-sample-cta { margin-top: .35rem; }
+}

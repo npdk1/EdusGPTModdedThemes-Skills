@@ -1,0 +1,27 @@
+/* Palette scoped to the Jujutsu Kaisen Veil theme and its Settings preview. */
+:is(:root[data-appearance="jujutsu-veil"], [data-theme-preview="jujutsu-veil"]) {
+  --theme-page: #f2edf9;
+  --theme-surface: #fdfaff;
+  --theme-ink: #2c2241;
+  --theme-accent: #6d28d9;
+  --theme-glint: #cfb3ff;
+  --fx-shape: polygon(50% 0, 64% 33%, 100% 50%, 64% 65%, 50% 100%, 34% 65%, 0 50%, 33% 33%);
+  --fx-corner: 35%;
+  --fx-tilt: 45deg;
+  --fx-duration: 335ms;
+  --fx-scale: 1.51;
+  --fx-aspect: 1;
+  --theme-radius: .9rem;
+  --theme-art-top: url("/themes/jujutsu-veil-top.webp");
+  --theme-art-bottom: url("/themes/jujutsu-veil-bottom.webp");
+  --study-title-family: var(--study-sans);
+  --study-title-tracking: -.04em;
+}
+
+:is(:root[data-appearance="jujutsu-veil"][data-theme="dark"], [data-theme="dark"] [data-theme-preview="jujutsu-veil"]:not([data-preview-mode="light"]), [data-theme-preview="jujutsu-veil"][data-preview-mode="dark"]) {
+  --theme-page: #1b1429;
+  --theme-surface: #292039;
+  --theme-ink: #f5ecff;
+  --theme-accent: #d6b8ff;
+  --theme-glint: #e4ccff;
+}

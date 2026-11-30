@@ -1,0 +1,638 @@
+.study-heading {
+  padding: clamp(.95rem, 3vw, 1.45rem);
+  border: 1px solid var(--color-ink-700);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at top right, color-mix(in srgb, var(--color-brand-500) 13%, transparent), transparent 68%),
+    var(--color-ink-900);
+}
+
+/* Each anime has a drawn cel and its own motion. The study defaults use CSS glints. */
+:root {
+  --skill-cel: linear-gradient(90deg, transparent 38%, #000 50%, transparent 63%);
+  --skill-energy: var(--fx-accent, var(--color-action));
+  --skill-light: color-mix(in srgb, var(--theme-glint, var(--color-action)) 78%, #fff);
+  --skill-charge: 400ms;
+  --skill-switch-time: 190ms;
+  --skill-tilt: 0deg;
+  --skill-lift: 0px;
+  --skill-scale: .64;
+  --skill-intensity: .36;
+}
+:root[data-appearance="anime"] {
+  --skill-cel: linear-gradient(100deg, transparent 35%, #000 43% 45%, transparent 52% 57%, #000 60% 62%, transparent 69%);
+  --skill-charge: 440ms;
+  --skill-tilt: -5deg;
+  --skill-scale: .67;
+}
+:root[data-appearance="science"] {
+  --skill-cel: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 26%, #000 31% 37%, transparent 45%);
+  --skill-charge: 475ms;
+  --skill-tilt: 3deg;
+  --skill-scale: .69;
+}
+
+/* Leaves lift in a wind ribbon. */
+:root[data-appearance="leaf"] {
+  --skill-cel: url("/sakuga-vfx/art/leaf.webp");
+  --skill-charge: 700ms;
+  --skill-switch-time: 265ms;
+  --skill-tilt: -13deg;
+  --skill-lift: -3px;
+  --skill-scale: 1.02;
+  --skill-intensity: .86;
+}
+
+/* The dune spiral stays low and rolls outward. */
+:root[data-appearance="sand"] {
+  --skill-cel: url("/sakuga-vfx/art/sand.webp");
+  --skill-charge: 875ms;
+  --skill-switch-time: 315ms;
+  --skill-tilt: 9deg;
+  --skill-lift: 2px;
+  --skill-scale: 1.04;
+  --skill-intensity: .75;
+}
+
+/* Sunny sails across with a long wake. */
+:root[data-appearance="sail"] {
+  --skill-cel: url("/sakuga-vfx/art/sail.webp");
+  --skill-charge: 790ms;
+  --skill-switch-time: 285ms;
+  --skill-tilt: -4deg;
+  --skill-lift: -1px;
+  --skill-scale: 1.16;
+  --skill-intensity: .84;
+}
+
+/* A compass needle sweeps across the route. */
+:root[data-appearance="night"] {
+  --skill-cel: url("/sakuga-vfx/art/night.webp");
+  --skill-charge: 820ms;
+  --skill-switch-time: 300ms;
+  --skill-tilt: 8deg;
+  --skill-lift: -1px;
+  --skill-scale: .92;
+  --skill-intensity: .75;
+}
+
+/* The water crest rises before the sweep. */
+:root[data-appearance="demon-tide"] {
+  --skill-cel: url("/sakuga-vfx/art/demon-tide.webp");
+  --skill-charge: 810ms;
+  --skill-switch-time: 300ms;
+  --skill-tilt: -9deg;
+  --skill-lift: -3px;
+  --skill-scale: 1.14;
+  --skill-intensity: .94;
+}
+
+/* The flame leaves in a fast upward arc. */
+:root[data-appearance="demon-flame"] {
+  --skill-cel: url("/sakuga-vfx/art/demon-flame.webp");
+  --skill-charge: 625ms;
+  --skill-switch-time: 250ms;
+  --skill-tilt: -17deg;
+  --skill-lift: -4px;
+  --skill-scale: 1.14;
+  --skill-intensity: .96;
+}
+
+/* The broken rings expand from a tight center. */
+:root[data-appearance="jujutsu-veil"] {
+  --skill-cel: url("/sakuga-vfx/art/jujutsu-veil.webp");
+  --skill-charge: 900ms;
+  --skill-switch-time: 325ms;
+  --skill-tilt: 3deg;
+  --skill-lift: 0px;
+  --skill-scale: .96;
+  --skill-intensity: .81;
+}
+
+/* A short angled pulse snaps to the end. */
+:root[data-appearance="jujutsu-spark"] {
+  --skill-cel: url("/sakuga-vfx/art/jujutsu-spark.webp");
+  --skill-charge: 500ms;
+  --skill-switch-time: 210ms;
+  --skill-tilt: -7deg;
+  --skill-lift: -2px;
+  --skill-scale: 1.06;
+  --skill-intensity: .97;
+}
+
+/* A little guitar wave lands in one beat. */
+:root[data-appearance="bocchi"] {
+  --skill-cel: url("/sakuga-vfx/art/bocchi.webp");
+  --skill-charge: 585ms;
+  --skill-switch-time: 245ms;
+  --skill-tilt: -2deg;
+  --skill-lift: -2px;
+  --skill-scale: .98;
+  --skill-intensity: .84;
+}
+
+/* The gear kicks forward along the track. */
+:root[data-appearance="chainsaw"] {
+  --skill-cel: url("/sakuga-vfx/art/chainsaw.webp");
+  --skill-charge: 655ms;
+  --skill-switch-time: 253ms;
+  --skill-tilt: 14deg;
+  --skill-lift: 0px;
+  --skill-scale: 1.03;
+  --skill-intensity: .92;
+}
+
+/* A low paper slash tears across the track. */
+:root[data-appearance="gachiakuta"] {
+  --skill-cel: url("/sakuga-vfx/art/gachiakuta.webp");
+  --skill-charge: 655ms;
+  --skill-switch-time: 248ms;
+  --skill-tilt: 18deg;
+  --skill-lift: 2px;
+  --skill-scale: 1.11;
+  --skill-intensity: .86;
+}
+
+/* The scan stays horizontal. */
+:root[data-appearance="kaiju"] {
+  --skill-cel: url("/sakuga-vfx/art/kaiju.webp");
+  --skill-charge: 755ms;
+  --skill-switch-time: 277ms;
+  --skill-tilt: 0deg;
+  --skill-lift: 0px;
+  --skill-scale: 1.09;
+  --skill-intensity: .85;
+}
+
+/* The arcs jump upward in short steps. */
+:root[data-appearance="deku"] {
+  --skill-cel: url("/sakuga-vfx/art/deku.webp");
+  --skill-charge: 545ms;
+  --skill-switch-time: 224ms;
+  --skill-tilt: -15deg;
+  --skill-lift: -5px;
+  --skill-scale: 1.04;
+  --skill-intensity: .93;
+}
+
+/* The ball trail follows a high arc. */
+:root[data-appearance="haikyu"] {
+  --skill-cel: url("/sakuga-vfx/art/haikyu.webp");
+  --skill-charge: 685ms;
+  --skill-switch-time: 264ms;
+  --skill-tilt: -12deg;
+  --skill-lift: -4px;
+  --skill-scale: 1.02;
+  --skill-intensity: .86;
+}
+
+/* Small stars drift across with a slow release. */
+:root[data-appearance="frieren"] {
+  --skill-cel: url("/sakuga-vfx/art/frieren.webp");
+  --skill-charge: 900ms;
+  --skill-switch-time: 315ms;
+  --skill-tilt: -6deg;
+  --skill-lift: -2px;
+  --skill-scale: .87;
+  --skill-intensity: .72;
+}
+
+/* The shadow shards break forward close to the bar. */
+:root[data-appearance="solo"] {
+  --skill-cel: url("/sakuga-vfx/art/solo.webp");
+  --skill-charge: 650ms;
+  --skill-switch-time: 253ms;
+  --skill-tilt: 16deg;
+  --skill-lift: 1px;
+  --skill-scale: 1.1;
+  --skill-intensity: .9;
+}
+
+/* The route holds a low tactical sprint. */
+:root[data-appearance="blue-lock"] {
+  --skill-cel: url("/sakuga-vfx/art/blue-lock.webp");
+  --skill-charge: 580ms;
+  --skill-switch-time: 229ms;
+  --skill-tilt: -4deg;
+  --skill-lift: -1px;
+  --skill-scale: 1.06;
+  --skill-intensity: .91;
+}
+
+/* A small envelope trails a folded route. */
+:root[data-appearance="spy-family"] {
+  --skill-cel: url("/sakuga-vfx/art/spy-family.webp");
+  --skill-charge: 720ms;
+  --skill-switch-time: 266ms;
+  --skill-tilt: -8deg;
+  --skill-lift: -1px;
+  --skill-scale: .88;
+  --skill-intensity: .73;
+}
+
+/* The twin spirals burst off-axis. */
+:root[data-appearance="dandadan"] {
+  --skill-cel: url("/sakuga-vfx/art/dandadan.webp");
+  --skill-charge: 595ms;
+  --skill-switch-time: 233ms;
+  --skill-tilt: 11deg;
+  --skill-lift: -3px;
+  --skill-scale: 1.1;
+  --skill-intensity: .91;
+}
+
+/* Small leaves rise in a slow unfurl. */
+:root[data-appearance="apothecary"] {
+  --skill-cel: url("/sakuga-vfx/art/apothecary.webp");
+  --skill-charge: 860ms;
+  --skill-switch-time: 314ms;
+  --skill-tilt: -11deg;
+  --skill-lift: -1px;
+  --skill-scale: .89;
+  --skill-intensity: .7;
+}
+
+/* A spell circle opens along an ink stroke. */
+:root[data-appearance="witch-hat"] {
+  --skill-cel: url("/sakuga-vfx/art/witch-hat.webp");
+  --skill-charge: 870ms;
+  --skill-switch-time: 319ms;
+  --skill-tilt: 7deg;
+  --skill-lift: -2px;
+  --skill-scale: .91;
+  --skill-intensity: .79;
+}
+
+/* The receipt slips low and tips at the end. */
+:root[data-appearance="sakamoto"] {
+  --skill-cel: url("/sakuga-vfx/art/sakamoto.webp");
+  --skill-charge: 690ms;
+  --skill-switch-time: 275ms;
+  --skill-tilt: 12deg;
+  --skill-lift: 1px;
+  --skill-scale: .94;
+  --skill-intensity: .77;
+}
+
+/* The compass follows a rising contour. */
+:root[data-appearance="shadow-realm"] {
+  --skill-cel: url("/sakuga-vfx/art/shadow-realm.webp");
+  --skill-charge: 780ms;
+  --skill-switch-time: 291ms;
+  --skill-tilt: -10deg;
+  --skill-lift: -2px;
+  --skill-scale: 1;
+  --skill-intensity: .82;
+}
+
+:root[data-appearance="ai-chatgpt"] {
+  --skill-cel: url("/sakuga-vfx/art/ai-chatgpt.webp");
+  --skill-charge: 590ms;
+  --skill-switch-time: 235ms;
+  --skill-tilt: -7deg;
+  --skill-lift: -2px;
+  --skill-scale: .91;
+  --skill-intensity: .64;
+}
+
+:root[data-appearance="ai-claude"] {
+  --skill-cel: url("/sakuga-vfx/art/ai-claude.webp");
+  --skill-charge: 680ms;
+  --skill-switch-time: 265ms;
+  --skill-tilt: 9deg;
+  --skill-lift: 0px;
+  --skill-scale: .86;
+  --skill-intensity: .57;
+}
+
+:root[data-appearance="ai-deepseek"] {
+  --skill-cel: url("/sakuga-vfx/art/ai-deepseek.webp");
+  --skill-charge: 655ms;
+  --skill-switch-time: 257ms;
+  --skill-tilt: 0deg;
+  --skill-lift: 1px;
+  --skill-scale: .96;
+  --skill-intensity: .69;
+}
+
+:root[data-appearance="ai-gemini"] {
+  --skill-cel: url("/sakuga-vfx/art/ai-gemini.webp");
+  --skill-charge: 620ms;
+  --skill-switch-time: 244ms;
+  --skill-tilt: -10deg;
+  --skill-lift: -2px;
+  --skill-scale: .91;
+  --skill-intensity: .66;
+}
+
+:root[data-appearance="ai-grok"] {
+  --skill-cel: url("/sakuga-vfx/art/ai-grok.webp");
+  --skill-charge: 505ms;
+  --skill-switch-time: 215ms;
+  --skill-tilt: 0deg;
+  --skill-lift: 0px;
+  --skill-scale: .91;
+  --skill-intensity: .61;
+}
+
+.study-motion-layer {
+  position: fixed;
+  z-index: 90;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.study-impact {
+  position: absolute;
+  width: 1.65rem;
+  height: calc(1.65rem * var(--fx-aspect, 1));
+  border: 1.5px solid var(--fx-accent, var(--color-brand-400));
+  border-radius: var(--fx-corner, 50%);
+  background: color-mix(in srgb, var(--fx-accent, var(--color-brand-400)) 13%, transparent);
+  animation: study-hit var(--fx-duration, 300ms) cubic-bezier(.2,.7,.25,1) both;
+}
+
+.study-impact::before,
+.study-impact::after {
+  position: absolute;
+  width: .44rem;
+  height: .44rem;
+  background: var(--fx-accent, var(--color-brand-400));
+  clip-path: var(--fx-shape, circle(45%));
+  content: "";
+}
+
+.study-impact::before { top: -.27rem; right: -.39rem; }
+.study-impact::after { bottom: -.19rem; left: -.31rem; }
+dialog > .study-impact { z-index: 5; pointer-events: none; }
+
+sakuga-progress { display: block; width: 100%; }
+.sakuga-progress-fallback {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .45rem .7rem;
+  color: var(--color-mist-300);
+  font: 600 .75rem/1.3 var(--font-sans);
+}
+.sakuga-progress-fallback span + span { font-variant-numeric: tabular-nums; color: var(--color-mist-100); }
+.sakuga-progress-fallback progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: .45rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: 99px;
+  background: var(--color-ink-800);
+  color: var(--color-action);
+}
+.sakuga-progress-fallback progress::-webkit-progress-bar { background: var(--color-ink-800); }
+.sakuga-progress-fallback progress::-webkit-progress-value { border-radius: 99px; background: var(--color-action); }
+.sakuga-progress-fallback progress::-moz-progress-bar { border-radius: 99px; background: var(--color-action); }
+sakuga-progress[sequence] .sakuga-progress-fallback { row-gap: .68rem; }
+sakuga-progress[sequence] .sakuga-progress-fallback progress { height: .67rem; }
+
+/* Keep the Sakuga leading edge small and give each appearance its own motif. */
+:root[data-appearance="classic"] {
+  --sk-progress-head: circle(42%);
+  --sk-progress-pattern: linear-gradient(180deg, #fff5, transparent 75%);
+}
+:root[data-appearance="anime"] {
+  --sk-progress-head: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  --sk-progress-pattern: repeating-linear-gradient(90deg, #fff6 0 1px, transparent 1px 7px);
+  --sk-progress-lift: -2px;
+}
+:root[data-appearance="science"] {
+  --sk-progress-head: circle(38% at 58% 45%);
+  --sk-progress-pattern: radial-gradient(circle at 3px 2px, #fff8 0 1px, transparent 1.5px) 0 0 / 8px 6px repeat;
+  --sk-progress-lift: -4px;
+}
+:root[data-appearance="leaf"] {
+  --sk-progress-head: ellipse(43% 27% at 50% 50%);
+  --sk-progress-pattern: repeating-linear-gradient(135deg, #fff6 0 1px, transparent 1px 6px);
+  --sk-progress-turn: -30deg;
+}
+:root[data-appearance="sand"] {
+  --sk-progress-head: polygon(20% 18%, 74% 12%, 91% 53%, 57% 80%, 11% 66%);
+  --sk-progress-pattern: radial-gradient(circle at 1px 3px, #fff7 0 .75px, transparent 1.5px) 0 0 / 5px 6px repeat;
+  --sk-progress-lift: 1px;
+}
+:root[data-appearance="sail"] {
+  --sk-progress-head: polygon(0 67%, 25% 43%, 52% 56%, 78% 30%, 100% 46%, 70% 78%, 44% 70%, 10% 88%);
+  --sk-progress-pattern: repeating-linear-gradient(172deg, transparent 0 4px, #fff7 4px 5px, transparent 5px 10px);
+  --sk-progress-lift: -1px;
+}
+:root[data-appearance="night"] {
+  --sk-progress-head: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 41% 62%, 0 50%, 41% 38%);
+  --sk-progress-pattern: radial-gradient(circle at 6px 2px, #fff8 0 1px, transparent 1.5px) 0 0 / 13px 5px repeat;
+  --sk-progress-turn: 14deg;
+}
+:root[data-appearance="demon-tide"] {
+  --sk-progress-head: polygon(3% 48%, 34% 24%, 73% 5%, 94% 29%, 84% 58%, 66% 60%, 69% 33%, 33% 50%, 10% 80%);
+  --sk-progress-pattern: repeating-linear-gradient(147deg, transparent 0 4px, #fff9 4px 5px, #fff2 5px 7px, transparent 7px 11px);
+  --sk-progress-turn: -16deg;
+}
+:root[data-appearance="demon-flame"] {
+  --sk-progress-head: polygon(50% 0, 73% 40%, 88% 25%, 96% 66%, 80% 95%, 29% 100%, 10% 75%, 29% 38%, 39% 61%);
+  --sk-progress-pattern: repeating-linear-gradient(110deg, #fff8 0 1.5px, transparent 1.5px 9px);
+  --sk-progress-lift: -4px;
+}
+:root[data-appearance="jujutsu-veil"] {
+  --sk-progress-head: polygon(50% 0, 69% 32%, 100% 50%, 68% 69%, 50% 100%, 31% 69%, 0 50%, 32% 32%);
+  --sk-progress-pattern: radial-gradient(ellipse at 5px 3px, transparent 0 2px, #fff9 2.5px 3px, transparent 3.5px) 0 0 / 12px 6px repeat;
+  --sk-progress-turn: 28deg;
+}
+:root[data-appearance="jujutsu-spark"] {
+  --sk-progress-head: polygon(54% 0, 88% 0, 67% 42%, 92% 42%, 30% 100%, 45% 57%, 12% 57%);
+  --sk-progress-pattern: repeating-linear-gradient(125deg, #fff8 0 1px, transparent 1px 3px, #fff6 3px 4px, transparent 4px 11px);
+  --sk-progress-turn: -10deg;
+}
+:root[data-appearance="bocchi"] {
+  --sk-progress-head: var(--fx-shape);
+  --sk-progress-pattern: repeating-linear-gradient(0deg, transparent 0 1px, #fff8 1px 2px, transparent 2px 3px);
+  --sk-progress-lift: -4px;
+  --sk-progress-turn: -8deg;
+}
+
+:root[data-appearance="deku"] {
+  --sk-progress-head: polygon(11% 56%,44% 48%,51% 10%,63% 46%,96% 38%,76% 81%,48% 88%,27% 79%);
+  --sk-progress-pattern: repeating-linear-gradient(124deg, transparent 0 3px, #fff7 3px 4px, transparent 4px 10px);
+  --sk-progress-lift: -3px;
+  --sk-progress-turn: -12deg;
+}
+:root[data-appearance="haikyu"] {
+  --sk-progress-head: circle(40% at 54% 48%);
+  --sk-progress-pattern: repeating-linear-gradient(83deg, transparent 0 10px, #fff7 10px 11px);
+  --sk-progress-lift: -4px;
+  --sk-progress-turn: 0deg;
+}
+:root[data-appearance="frieren"] {
+  --sk-progress-head: polygon(50% 1%,93% 26%,93% 74%,50% 99%,7% 74%,7% 26%);
+  --sk-progress-pattern: radial-gradient(circle at 4px 3px, #fff9 0 1px, transparent 1.5px) 0 0 / 12px 7px repeat;
+  --sk-progress-lift: -3px;
+  --sk-progress-turn: 12deg;
+}
+:root[data-appearance="solo"] {
+  --sk-progress-head: polygon(3% 69%,30% 46%,92% 21%,78% 72%,34% 84%);
+  --sk-progress-pattern: repeating-linear-gradient(155deg, transparent 0 8px, #fff6 8px 9px, transparent 9px 14px);
+  --sk-progress-lift: -1px;
+  --sk-progress-turn: -8deg;
+}
+
+:root[data-appearance="blue-lock"] {
+  --sk-progress-head: polygon(0 28%,62% 28%,62% 8%,100% 50%,62% 92%,62% 72%,0 72%);
+  --sk-progress-pattern: repeating-linear-gradient(96deg, transparent 0 7px, #fff7 7px 8px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -14deg;
+}
+
+:root[data-appearance="spy-family"] {
+  --sk-progress-head: polygon(50% 0,63% 32%,100% 38%,73% 63%,80% 100%,50% 79%,20% 100%,27% 63%,0 38%,37% 32%);
+  --sk-progress-pattern: radial-gradient(circle at 5px 4px, #fff8 0 1px, transparent 1.4px) 0 0 / 15px 8px repeat;
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: 5deg;
+}
+
+:root[data-appearance="dandadan"] {
+  --sk-progress-head: polygon(50% 0,84% 10%,100% 50%,84% 90%,50% 100%,16% 90%,0 50%,16% 10%);
+  --sk-progress-pattern: repeating-linear-gradient(0deg, transparent 0 2px, #fff6 2px 3px, transparent 3px 4px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -5deg;
+}
+
+:root[data-appearance="apothecary"] {
+  --sk-progress-head: polygon(0 73%,20% 34%,56% 13%,99% 8%,92% 51%,69% 76%,31% 95%);
+  --sk-progress-pattern: repeating-linear-gradient(145deg, transparent 0 8px, #fff5 8px 9px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -18deg;
+}
+
+:root[data-appearance="chainsaw"] {
+  --sk-progress-head: polygon(1% 36%,29% 36%,38% 17%,54% 35%,64% 17%,79% 35%,98% 35%,98% 70%,2% 70%);
+  --sk-progress-pattern: repeating-linear-gradient(112deg, transparent 0 7px, #fff7 7px 8px, transparent 8px 12px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -8deg;
+}
+
+:root[data-appearance="gachiakuta"] {
+  --sk-progress-head: polygon(7% 21%,47% 12%,88% 23%,96% 63%,63% 91%,25% 86%,10% 65%);
+  --sk-progress-pattern: repeating-linear-gradient(159deg, transparent 0 5px, #fff7 6px 7px, transparent 7px 13px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: 9deg;
+}
+
+:root[data-appearance="kaiju"] {
+  --sk-progress-head: polygon(16% 8%,83% 8%,83% 22%,62% 22%,62% 78%,83% 78%,83% 92%,16% 92%,16% 78%,35% 78%,35% 22%,16% 22%);
+  --sk-progress-pattern: radial-gradient(circle at 3px 4px, #fff9 0 1px, transparent 1.6px) 0 0 / 10px 8px repeat;
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: 0deg;
+}
+
+:root[data-appearance="witch-hat"] {
+  --sk-progress-head: polygon(50% 3%,64% 25%,86% 13%,78% 40%,99% 56%,71% 64%,69% 97%,50% 77%,31% 97%,29% 64%,1% 56%,23% 40%,14% 13%,36% 25%);
+  --sk-progress-pattern: radial-gradient(ellipse at 5px 3px, transparent 0 2px, #fff7 2.5px 3px, transparent 3.5px) 0 0 / 17px 8px repeat;
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: 8deg;
+}
+
+:root[data-appearance="sakamoto"] {
+  --sk-progress-head: polygon(11% 13%,91% 13%,91% 81%,78% 92%,63% 81%,48% 92%,32% 81%,11% 91%);
+  --sk-progress-pattern: repeating-linear-gradient(90deg, transparent 0 3px, #fff6 3px 4px, transparent 4px 10px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -6deg;
+}
+
+:root[data-appearance="shadow-realm"] {
+  --sk-progress-head: polygon(13% 76%,40% 39%,52% 49%,68% 24%,94% 76%);
+  --sk-progress-pattern: repeating-linear-gradient(165deg, transparent 0 6px, #fff8 6px 7px, transparent 7px 11px);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: 6deg;
+}
+
+:root[data-appearance="ai-chatgpt"] {
+  --sk-progress-head: ellipse(47% 32% at 52% 49%);
+  --sk-progress-pattern: radial-gradient(ellipse at 5px 3px, transparent 0 2px, #fff8 2.5px 3px, transparent 3.5px) 0 0 / 15px 6px repeat;
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -7deg;
+}
+
+:root[data-appearance="ai-claude"] {
+  --sk-progress-head: polygon(0 25%,15% 25%,15% 8%,85% 8%,85% 25%,100% 25%,100% 74%,85% 74%,85% 92%,15% 92%,15% 74%,0 74%);
+  --sk-progress-pattern: repeating-conic-gradient(#fff5 0% 25%, transparent 0% 50%) 0 0 / 8px 8px repeat;
+  --sk-progress-lift: 0px;
+  --sk-progress-turn: 9deg;
+}
+
+:root[data-appearance="ai-deepseek"] {
+  --sk-progress-head: polygon(13% 50%,37% 15%,74% 12%,95% 49%,75% 87%,38% 85%);
+  --sk-progress-pattern: repeating-radial-gradient(ellipse at 1px 50%, transparent 0 5px, #fff7 5px 6px, transparent 6px 10px);
+  --sk-progress-lift: 1px;
+  --sk-progress-turn: 0deg;
+}
+
+:root[data-appearance="ai-gemini"] {
+  --sk-progress-head: polygon(50% 3%,63% 38%,99% 50%,63% 61%,50% 98%,38% 61%,2% 50%,38% 38%);
+  --sk-progress-pattern: linear-gradient(90deg, #ff877280, #ffcc6680 29%, #6ed4a180 60%, #78aaff80 88%);
+  --sk-progress-lift: -2px;
+  --sk-progress-turn: -10deg;
+}
+
+:root[data-appearance="ai-grok"] {
+  --sk-progress-head: polygon(4% 83%,80% 9%,96% 9%,20% 83%);
+  --sk-progress-pattern: repeating-linear-gradient(112deg, transparent 0 5px,#fff8 5px 6px,transparent 6px 9px);
+  --sk-progress-lift: 0px;
+  --sk-progress-turn: 0deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .locale-switch-label {
+    display: inline-block;
+    animation: study-enter 210ms cubic-bezier(.23,.8,.26,1) backwards;
+  }
+
+  .study-enter {
+    animation: study-enter 280ms cubic-bezier(.23,.8,.26,1) backwards;
+  }
+
+  :where([role="dialog"][aria-modal="true"]):not(.category-drawer) {
+    animation: study-dialog 180ms ease-out backwards;
+  }
+
+  .study-answer-feedback {
+    animation: study-enter 240ms cubic-bezier(.23,.8,.26,1) backwards;
+  }
+
+  .scene-quiz-option[data-state="correct"] > img {
+    animation: study-correct 320ms cubic-bezier(.23,.8,.26,1);
+  }
+
+  :is(.home-brand-action, [data-study-action]):active:not(:disabled) {
+    scale: .98;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .study-impact { display: none; }
+}
+
+@keyframes study-hit {
+  from { opacity: .88; transform: translate(-50%, -50%) rotate(var(--fx-tilt, 0deg)) scale(.25); }
+  to { opacity: 0; transform: translate(-50%, -50%) rotate(var(--fx-tilt, 0deg)) scale(var(--fx-scale, 1.45)); }
+}
+
+@keyframes study-enter {
+  from { opacity: .45; translate: 0 5px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes study-dialog {
+  from { opacity: .35; }
+  to { opacity: 1; }
+}
+
+@keyframes study-correct {
+  from { scale: .72; }
+  48% { scale: 1.12; }
+  to { scale: 1; }
+}

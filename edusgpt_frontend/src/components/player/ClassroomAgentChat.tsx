@@ -1,0 +1,609 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Bot,
+  ChevronDown,
+  ChevronUp,
+  Send,
+  User,
+  Sparkles,
+  LoaderCircle,
+  Maximize2,
+  Minimize2,
+} from "@/components/icons/UiIcons";
+import katex from "katex";
+import { cleanLatex } from "@/lib/lesson/inline";
+import type { LessonScene } from "@/lib/lesson/types";
+import { useCopy, useLang } from "@/i18n/provider";
+
+/**
+ * The panel's own sentences, in both languages.
+ *
+ * The seed questions further down stay Vietnamese on purpose: a clicked chip is
+ * sent to the model as the user's own question, so it is a prompt, not a label.
+ */
+const COPY = {
+  en: {
+    agentGreeting:
+      'AI tutor, you are on scene "{title}". If anything is unclear, just ask here.',
+    agentSceneFallback: "the lesson",
+    agentLessonFallback: "the lesson",
+    agentQuotaHint:
+      "Daily AI quota or rate limit reached. Please try again in a few minutes or switch providers in Settings.",
+    agentErrorHint: "Something went wrong. Try asking again.",
+    agentOfflineHint: "The connection dropped or the server did not answer.",
+    agentTitle: "Online AI tutor",
+    agentSubtitle: "Questions about the current scene",
+    agentThinking: "The tutor is thinking...",
+    agentPlaceholder: 'Ask about "{title}"...',
+    agentExpand: "Expand the tutor",
+    agentCollapse: "Collapse the tutor",
+    agentOpen: "Open the AI tutor",
+    agentOpenHint: "Click to open AI tutor chat",
+    agentHide: "Hide the AI tutor",
+    suggestExplain: "Explain this part more simply",
+    suggestExample: "Give me a real-world example",
+  },
+  vi: {
+    agentGreeting:
+      'Trợ giảng AI, đang ở cảnh "{title}". Có chỗ nào chưa hiểu, bạn cứ hỏi ở đây.',
+    agentSceneFallback: "Bài giảng",
+    agentLessonFallback: "bài học",
+    agentQuotaHint:
+      "Hạn mức gọi AI tạm thời hết hoặc quá tải. Vui lòng thử lại sau ít phút hoặc đổi nhà cung cấp trong Cài đặt.",
+    agentErrorHint: "Có lỗi xảy ra. Bạn thử hỏi lại.",
+    agentOfflineHint: "Mạng bị ngắt kết nối hoặc server chưa phản hồi.",
+    agentTitle: "Trợ giảng AI trực tuyến",
+    agentSubtitle: "Hỏi đáp theo cảnh học",
+    agentThinking: "Trợ giảng đang suy nghĩ câu trả lời...",
+    agentPlaceholder: 'Hỏi về "{title}"...',
+    agentExpand: "Phóng to khung trợ giảng",
+    agentCollapse: "Thu nhỏ khung trợ giảng",
+    agentOpen: "Mở khung trợ giảng AI",
+    agentOpenHint: "Nhấn để mở khung trò chuyện với AI",
+    agentHide: "Ẩn khung trợ giảng",
+    suggestExplain: "Giải thích dễ hiểu hơn về phần này",
+    suggestExample: "Cho mình 1 ví dụ thực tế liên quan",
+  },
+} satisfies Record<string, Record<string, string>>;
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+}
+
+/**
+ * Assistant answers with LaTeX (`$…$` inline, `$$…$$` display) and `**bold**`.
+ *
+ * Plain interpolation would show the source, so assistant bubbles go through
+ * this renderer: math via KaTeX (a failed parse falls back to the raw text,
+ * never to red error markup), bold via <strong>, line breaks via paragraphs.
+ * User bubbles stay raw — echoing back exactly what was typed.
+ */
+function renderMath(tex: string, display: boolean, key: number): ReactNode {
+  try {
+    const html = katex.renderToString(cleanLatex(tex), {
+      displayMode: display,
+      throwOnError: false,
+      strict: false,
+      trust: false,
+      output: "html",
+    });
+    return (
+      <span
+        key={key}
+        className={display ? "chat-math-block" : "chat-math"}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  } catch {
+    return <span key={key}>{display ? `$$${tex}$$` : `$${tex}$`}</span>;
+  }
+}
+
+const MAX_QUESTION_LENGTH = 1500;
+
+function renderInline(text: string): ReactNode[] {
+  const parts = text.split(/(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\*\*[^*\n]+?\*\*|`[^`\n]+?`|\*[^*\n]+?\*)/g);
+  return parts.map((part, index) => {
+    if (part.length > 4 && part.startsWith("$$") && part.endsWith("$$")) {
+      return renderMath(part.slice(2, -2), true, index);
+    }
+    if (part.length > 2 && part.startsWith("$") && part.endsWith("$")) {
+      return renderMath(part.slice(1, -1), false, index);
+    }
+    if (part.length > 4 && part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>;
+    }
+    if (part.length > 2 && part.startsWith("`") && part.endsWith("`")) {
+      return (
+        <code
+          key={index}
+          className="rounded bg-ink-900/70 px-1 py-0.5 font-mono text-[0.9em] text-brand-300"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (part.length > 2 && part.startsWith("*") && part.endsWith("*")) {
+      return <em key={index}>{part.slice(1, -1)}</em>;
+    }
+    return <span key={index}>{part}</span>;
+  });
+}
+
+function renderRich(content: string): ReactNode[] {
+  return content.split(/\n/).map((line, index) => (
+    // An empty line is a paragraph break the bubble can feel.
+    <p key={index} className={index > 0 ? "mt-1.5 min-h-[1em]" : undefined}>
+      {renderInline(line)}
+    </p>
+  ));
+}
+
+interface ClassroomAgentChatProps {
+  currentScene?: LessonScene;
+  lessonId?: string;
+  lessonTitle: string;
+  lessonOutline?: string[];
+  open?: boolean;
+  fullHeight?: boolean;
+  onOpen?: () => void;
+  onClose?: () => void;
+}
+
+export function ClassroomAgentChat({
+  currentScene,
+  lessonId,
+  lessonTitle,
+  lessonOutline,
+  open = false,
+  fullHeight = false,
+  onOpen,
+  onClose,
+}: ClassroomAgentChatProps) {
+  const t = useCopy(COPY);
+  const lang = useLang();
+  const makeGreeting = (sceneTitle?: string): Message => ({
+    role: "assistant",
+    content: t.agentGreeting.replace(
+      "{title}",
+      sceneTitle ?? t.agentSceneFallback,
+    ),
+  });
+
+  const [messages, setMessages] = useState<Message[]>(() => [
+    makeGreeting(currentScene?.title),
+  ]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [suggestions, setSuggestions] = useState<string[]>([
+    t.suggestExplain,
+    t.suggestExample,
+  ]);
+  const lessonKey = lessonId || lessonTitle;
+  const prevLessonKeyRef = useRef(lessonKey);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Reset chat thread & suggestions when switching to another lesson
+  useEffect(() => {
+    if (prevLessonKeyRef.current !== lessonKey) {
+      prevLessonKeyRef.current = lessonKey;
+      setMessages([makeGreeting(currentScene?.title)]);
+      setSuggestions([t.suggestExplain, t.suggestExample]);
+      setInput("");
+    }
+  }, [lessonKey, currentScene?.title, t.agentGreeting, t.agentSceneFallback, t.suggestExplain, t.suggestExample]);
+
+  // Keep initial greeting synced with active scene/language before user starts chatting
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.role === "assistant") {
+        return [makeGreeting(currentScene?.title)];
+      }
+      return prev;
+    });
+    setSuggestions((prev) => {
+      const isDefault =
+        prev.length === 2 &&
+        (prev[0] === COPY.en.suggestExplain || prev[0] === COPY.vi.suggestExplain);
+      return isDefault ? [t.suggestExplain, t.suggestExample] : prev;
+    });
+  }, [currentScene?.title, lang, t.agentGreeting, t.agentSceneFallback, t.suggestExplain, t.suggestExample]);
+  /**
+   * Expanded mode, for a panel that reads too small in the sidebar: the chat
+   * lifts out of the column into a wide floating card on the right, and the
+   * same button (or Escape) puts it back. Nothing unmounts, so the thread and
+   * the input survive the round trip.
+   */
+  const [expanded, setExpanded] = useState(false);
+  const [animatingDock, setAnimatingDock] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const expandAnimRef = useRef<Animation | null>(null);
+
+  // Cancel the forwards-filled dock animation only after React commits the
+  // docked layout (`expanded === false`), avoiding a 1-frame snap back to full size.
+  useLayoutEffect(() => {
+    if (!expanded && expandAnimRef.current) {
+      expandAnimRef.current.cancel();
+      expandAnimRef.current = null;
+    }
+  }, [expanded]);
+
+  useEffect(() => {
+    return () => {
+      expandAnimRef.current?.cancel();
+      expandAnimRef.current = null;
+    };
+  }, []);
+
+  const toggleExpanded = useCallback(() => {
+    const el = panelRef.current;
+    const reduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!expanded) {
+      expandAnimRef.current?.cancel();
+      expandAnimRef.current = null;
+      setAnimatingDock(false);
+      setExpanded(true);
+      return;
+    }
+
+    if (!el || reduced || animatingDock) {
+      expandAnimRef.current?.cancel();
+      expandAnimRef.current = null;
+      setAnimatingDock(false);
+      setExpanded(false);
+      return;
+    }
+
+    const cur = el.getBoundingClientRect();
+    const parent = el.parentElement;
+    const prev = el.previousElementSibling;
+    const isDesktop = window.innerWidth >= 1024;
+
+    if (isDesktop && parent) {
+      const parentRect = parent.getBoundingClientRect();
+      const gap = parseFloat(getComputedStyle(parent).rowGap) || 12;
+      const targetTop = prev ? prev.getBoundingClientRect().bottom + gap : parentRect.top;
+      const targetHeight = Math.max(56, parentRect.bottom - targetTop);
+      const targetRight = window.innerWidth - parentRect.right;
+
+      setAnimatingDock(true);
+      const anim = el.animate(
+        [
+          {
+            top: `${cur.top}px`,
+            right: `${window.innerWidth - cur.right}px`,
+            bottom: "auto",
+            width: `${cur.width}px`,
+            height: `${cur.height}px`,
+          },
+          {
+            top: `${targetTop}px`,
+            right: `${targetRight}px`,
+            bottom: "auto",
+            width: `${parentRect.width}px`,
+            height: `${targetHeight}px`,
+          },
+        ],
+        {
+          duration: 260,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          fill: "forwards",
+        },
+      );
+      expandAnimRef.current = anim;
+      anim.onfinish = () => {
+        if (expandAnimRef.current === anim) {
+          setAnimatingDock(false);
+          setExpanded(false);
+        }
+      };
+      return;
+    }
+
+    setAnimatingDock(true);
+    const anim = el.animate(
+      [
+        { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        { opacity: 0, transform: "translate3d(12px, 0, 0) scale(0.98)" },
+      ],
+      { duration: 180, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" },
+    );
+    expandAnimRef.current = anim;
+    anim.onfinish = () => {
+      if (expandAnimRef.current === anim) {
+        setAnimatingDock(false);
+        setExpanded(false);
+      }
+    };
+  }, [expanded, animatingDock]);
+
+  /**
+   * Opening the panel scrolls it into view. The rail is one scroller and the
+   * outline can be long, so without this the button sits at the rail's bottom
+   * edge and the panel it opens lands below the fold — a click that appears
+   * to do nothing. `nearest` moves the least amount that shows the panel.
+   */
+  useEffect(() => {
+    if (!open || expanded) return;
+    const timer = window.setTimeout(() => {
+      panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [open, expanded]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") toggleExpanded();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [expanded, toggleExpanded]);
+
+  useEffect(() => {
+    if (!open) return;
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages.length, loading, open, expanded]);
+
+  const handleSend = async (textToSend?: string) => {
+    const text = (textToSend ?? input).trim().slice(0, MAX_QUESTION_LENGTH);
+    if (!text || loading) return;
+
+    // Keep recent conversation turns (skipping initial static greeting)
+    const historyToSend = messages.slice(1).slice(-8);
+
+    setInput("");
+    const userMsg: Message = { role: "user", content: text };
+    setMessages((prev) => [...prev, userMsg]);
+    setLoading(true);
+
+    try {
+      const res = await fetch("/api/classroom/assistant", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          question: text,
+          lang,
+          history: historyToSend,
+          lessonTitle,
+          lessonOutline,
+          currentScene: currentScene
+            ? {
+                title: currentScene.title,
+                subtitle: currentScene.subtitle,
+                kind: currentScene.kind,
+                bullets: currentScene.bullets,
+                steps: currentScene.steps,
+                formula: currentScene.formula,
+                table: currentScene.table,
+                data: currentScene.data,
+                mindmap: currentScene.mindmap,
+                quiz: currentScene.quiz
+                  ? {
+                      question: currentScene.quiz.question,
+                      options: (currentScene.quiz.options ?? []).map((o) => ({ text: o.text })),
+                    }
+                  : undefined,
+                narration: currentScene.narration,
+              }
+            : undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (res.ok && data.answer) {
+        setMessages((prev) => [...prev, { role: "assistant", content: data.answer }]);
+        if (data.suggestedQuestions?.length) {
+          setSuggestions(data.suggestedQuestions);
+        }
+      } else {
+        const quota = data.quota === true || res.status === 429;
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: data.error || (quota ? t.agentQuotaHint : t.agentErrorHint),
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: t.agentOfflineHint },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Persistent container with synchronized `height` calc() on desktop (lg:)
+  // and `max-height` on mobile so expanding/collapsing glides smoothly with
+  // the outline above it without leaving empty gaps or snapping.
+  return (
+    <div
+      ref={panelRef}
+      className={
+        expanded
+          ? `panel fixed inset-y-3 right-3 z-[70] flex w-[min(36rem,94vw)] flex-col overflow-hidden shadow-2xl ${
+              animatingDock ? "" : "animate-chat-pop"
+            }`
+          : `panel relative flex flex-col overflow-hidden transition-[height,max-height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] lg:flex-none lg:max-h-none lg:min-h-[3.5rem] ${
+              open
+                ? fullHeight
+                  ? "w-full max-h-[30rem] lg:h-[calc(100%-4.25rem)]"
+                  : "w-full max-h-[28rem] lg:h-[calc(58%-0.375rem)]"
+                : "w-full max-h-[3.5rem] min-h-[3.5rem] lg:h-[3.5rem]"
+            }`
+      }
+    >
+      {!expanded && (
+        <button
+          type="button"
+          onClick={onOpen}
+          tabIndex={open ? -1 : 0}
+          aria-hidden={open}
+          aria-label={t.agentOpen}
+          aria-expanded={open}
+          className={`group absolute inset-x-0 bottom-0 z-10 flex h-[3.375rem] w-full items-center gap-3 px-4 text-left transition-opacity duration-200 hover:bg-ink-850/40 ${
+            open ? "pointer-events-none opacity-0" : "opacity-100 delay-100"
+          }`}
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-400 transition-colors group-hover:bg-brand-500/25">
+            <Bot className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-bold uppercase tracking-wider text-mist-100">
+              {t.agentTitle}
+            </span>
+            <span className="block truncate text-[11px] text-mist-400 transition-colors group-hover:text-mist-200">
+              {t.agentOpenHint}
+            </span>
+          </span>
+          <ChevronUp className="h-4 w-4 shrink-0 text-mist-400 transition-colors group-hover:text-mist-200" />
+        </button>
+      )}
+
+      <div
+        inert={!open || undefined}
+        aria-hidden={!open}
+        className={`flex min-h-0 flex-1 flex-col transition-[opacity,transform] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          expanded ? "h-full" : "h-[24rem] lg:h-full"
+        } ${
+          open
+            ? "duration-300 delay-75 translate-y-0 opacity-100"
+            : "duration-150 translate-y-2 pointer-events-none opacity-0"
+        }`}
+      >
+      <div className="flex items-center justify-between border-b border-ink-700/70 bg-ink-950/70 px-4 py-3">
+        <div className="flex items-center gap-2">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-500/20 text-brand-300">
+            <Bot className="h-4 w-4" />
+          </span>
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-mist-100">
+              {t.agentTitle}
+            </h3>
+            <p className="text-[10px] text-mist-400">{t.agentSubtitle}</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={toggleExpanded}
+            className="btn-icon h-7 w-7 rounded-md text-mist-300 hover:text-mist-50"
+            title={expanded ? t.agentCollapse : t.agentExpand}
+            aria-label={expanded ? t.agentCollapse : t.agentExpand}
+            aria-pressed={expanded}
+          >
+            {expanded ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={() => {
+                expandAnimRef.current?.cancel();
+                expandAnimRef.current = null;
+                setAnimatingDock(false);
+                setExpanded(false);
+                onClose();
+              }}
+              className="btn-icon h-7 w-7 rounded-md text-mist-300 hover:text-mist-50"
+              title={t.agentHide}
+              aria-label={t.agentHide}
+            >
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
+        {messages.map((msg, i) => (
+          <div
+            key={i}
+            className={`flex gap-2.5 ${msg.role === "user" ? "flex-row-reverse" : "flex-row"}`}
+          >
+            <div
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
+                msg.role === "user" ? "bg-gold-500/20 text-gold-300" : "bg-brand-500/20 text-brand-300"
+              }`}
+            >
+              {msg.role === "user" ? <User className="h-3.5 w-3.5" /> : <Bot className="h-3.5 w-3.5" />}
+            </div>
+            <div
+              className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
+                msg.role === "user"
+                  ? "bg-brand-500/20 text-brand-100 rounded-tr-none border border-brand-500/30"
+                  : "bg-ink-850 text-mist-200 rounded-tl-none border border-ink-700/70"
+              }`}
+            >
+              {msg.role === "assistant" ? renderRich(msg.content) : msg.content}
+            </div>
+          </div>
+        ))}
+        {loading && (
+          <div className="flex items-center gap-2 text-xs text-mist-400">
+            <LoaderCircle className="h-4 w-4 animate-spin text-brand-300" />
+            <span>{t.agentThinking}</span>
+          </div>
+        )}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {suggestions.length > 0 && !loading && (
+        <div className="flex flex-wrap gap-1.5 border-t border-ink-800 bg-ink-950/40 p-2.5">
+          {suggestions.slice(0, 2).map((s, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => handleSend(s)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700/80 bg-ink-900/80 px-2 py-1 text-[11px] text-mist-300 hover:border-brand-500 hover:text-brand-200"
+            >
+              <Sparkles className="h-3 w-3 text-gold-300" />
+              <span>{s}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSend();
+        }}
+        className="flex items-center gap-2 border-t border-ink-700/70 bg-ink-950 p-2.5"
+      >
+        <input
+          type="text"
+          value={input}
+          maxLength={MAX_QUESTION_LENGTH}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder={t.agentPlaceholder.replace(
+            "{title}",
+            currentScene?.title ?? t.agentLessonFallback,
+          )}
+          className="field flex-1 text-xs py-2"
+        />
+        {input.length > 1200 && (
+          <span className="text-[10px] font-mono text-amber-500 shrink-0">
+            {input.length}/{MAX_QUESTION_LENGTH}
+          </span>
+        )}
+        <button
+          type="submit"
+          disabled={!input.trim() || loading}
+          className="btn-primary h-9 w-9 p-0 shrink-0"
+        >
+          <Send className="h-4 w-4" />
+        </button>
+      </form>
+      </div>
+    </div>
+  );
+}
